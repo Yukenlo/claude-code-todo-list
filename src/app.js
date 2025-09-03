@@ -82,6 +82,9 @@ class App {
         // Set up component registry
         this.initializeComponentRegistry();
         
+        // Initialize storage and services
+        await this.initializeServices();
+        
         console.log('Core systems initialized');
     }
 
@@ -119,6 +122,34 @@ class App {
         };
 
         console.log('Component registry initialized');
+    }
+
+    /**
+     * Initialize services (storage, todo service, etc.)
+     */
+    async initializeServices() {
+        try {
+            // Dynamic import to avoid circular dependencies
+            const { todoService } = await import('./services/todoService.js');
+            
+            // Initialize todo service (which initializes storage)
+            await todoService.initialize();
+            
+            // Store service references
+            this.services = {
+                todos: todoService
+            };
+            
+            // Subscribe to todo changes to update app state
+            todoService.subscribe((event) => {
+                this.emit('todos:change', event);
+            });
+            
+            console.log('Services initialized successfully');
+        } catch (error) {
+            this.handleError('Failed to initialize services', error);
+            throw error;
+        }
     }
 
     /**
@@ -169,6 +200,13 @@ class App {
      */
     getComponent(name) {
         return this.components.get(name);
+    }
+
+    /**
+     * Get service instance
+     */
+    getService(name) {
+        return this.services && this.services[name];
     }
 
     /**
