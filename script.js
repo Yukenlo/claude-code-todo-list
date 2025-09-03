@@ -128,6 +128,12 @@ class TodoUI {
         // Form submission
         this.elements.form.addEventListener('submit', this.handleFormSubmit);
         
+        // Global keyboard shortcuts
+        document.addEventListener('keydown', this.handleGlobalKeydown.bind(this));
+        
+        // Input specific keyboard events
+        this.elements.input.addEventListener('keydown', this.handleInputKeydown.bind(this));
+        
         // Filter buttons
         this.elements.filterButtons.forEach(button => {
             button.addEventListener('click', this.handleFilterChange);
@@ -142,6 +148,72 @@ class TodoUI {
         this.elements.todoList.addEventListener('click', this.handleTodoAction);
         this.elements.todoList.addEventListener('change', this.handleTodoAction);
         this.elements.todoList.addEventListener('keydown', this.handleTodoAction);
+        
+        // Auto-focus input on page load
+        this.focusInput();
+    }
+
+    /**
+     * Handle global keyboard shortcuts
+     */
+    handleGlobalKeydown(event) {
+        // Focus input when typing anywhere (if not in input field)
+        if (
+            !event.target.closest('input, textarea, button, [contenteditable]') &&
+            event.key.match(/^[a-zA-Z0-9]$/) &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey
+        ) {
+            this.elements.input.focus();
+            return;
+        }
+        
+        // Global shortcuts
+        if (event.ctrlKey || event.metaKey) {
+            switch (event.key) {
+                case '/':
+                    event.preventDefault();
+                    this.elements.input.focus();
+                    break;
+                case 'k':
+                    event.preventDefault();
+                    this.elements.input.focus();
+                    break;
+            }
+        }
+        
+        // Escape to clear focus and input
+        if (event.key === 'Escape') {
+            if (document.activeElement === this.elements.input) {
+                this.elements.input.blur();
+                this.elements.input.value = '';
+                this.clearInputError();
+            }
+        }
+    }
+
+    /**
+     * Handle input-specific keyboard events
+     */
+    handleInputKeydown(event) {
+        // Enter to submit (already handled by form submission)
+        // Escape to clear
+        if (event.key === 'Escape') {
+            this.elements.input.value = '';
+            this.elements.input.blur();
+            this.clearInputError();
+        }
+    }
+
+    /**
+     * Focus input field
+     */
+    focusInput() {
+        // Small delay to ensure DOM is ready
+        setTimeout(() => {
+            this.elements.input.focus();
+        }, 100);
     }
 
     /**
@@ -160,9 +232,17 @@ class TodoUI {
             this.setLoading(true);
             await todoService.addTodo(text);
             
-            // Clear input
+            // Clear input with animation
+            this.elements.input.classList.add('pulse-success');
+            setTimeout(() => {
+                this.elements.input.classList.remove('pulse-success');
+            }, 600);
+            
             this.elements.input.value = '';
             this.clearInputError();
+            
+            // Show success notification
+            this.showNotification('Todo added successfully!', 'success');
             
             // Focus back on input for quick entry
             this.elements.input.focus();
@@ -170,6 +250,7 @@ class TodoUI {
         } catch (error) {
             console.error('Failed to add todo:', error);
             this.showInputError('Failed to add todo. Please try again.');
+            this.showNotification('Failed to add todo', 'error');
         } finally {
             this.setLoading(false);
         }
@@ -224,7 +305,20 @@ class TodoUI {
         try {
             // Handle checkbox toggle
             if (event.target.classList.contains('todo-checkbox') && event.type === 'change') {
+                // Add loading animation
+                todoItem.classList.add('todo-item-loading');
+                
+                // Add completion animation
+                if (event.target.checked) {
+                    todoItem.classList.add('todo-item-completion');
+                    this.showNotification('Todo completed!', 'success');
+                    setTimeout(() => {
+                        todoItem.classList.remove('todo-item-completion');
+                    }, 350);
+                }
+                
                 await todoService.toggleTodoById(todoId);
+                todoItem.classList.remove('todo-item-loading');
             }
             
             // Handle edit button
@@ -234,7 +328,7 @@ class TodoUI {
             
             // Handle delete button
             else if (event.target.closest('.delete-btn') && event.type === 'click') {
-                await this.deleteTodo(todoId);
+                await this.deleteTodo(todoId, todoItem);
             }
             
             // Handle edit input
@@ -248,9 +342,27 @@ class TodoUI {
                 }
             }
             
+            // Handle keyboard shortcuts for todo items
+            else if (event.type === 'keydown' && todoItem.matches(':focus-within')) {
+                switch (event.key) {
+                    case 'Delete':
+                    case 'Backspace':
+                        event.preventDefault();
+                        await this.deleteTodo(todoId, todoItem);
+                        break;
+                    case 'Enter':
+                        event.preventDefault();
+                        const checkbox = todoItem.querySelector('.todo-checkbox');
+                        if (checkbox) {
+                            checkbox.click();
+                        }
+                        break;
+                }
+            }
+            
         } catch (error) {
             console.error('Failed to perform todo action:', error);
-            this.showError('Action failed. Please try again.');
+            this.showNotification('Action failed. Please try again.', 'error');
         }
     }
 
@@ -326,16 +438,30 @@ class TodoUI {
     /**
      * Delete a todo with confirmation
      */
-    async deleteTodo(todoId) {
+    async deleteTodo(todoId, todoItem = null) {
         if (!confirm('Are you sure you want to delete this todo?')) {
             return;
         }
 
         try {
+            // Add exit animation if todoItem is provided
+            if (todoItem) {
+                todoItem.classList.add('todo-item-exit');
+                // Wait for animation to complete
+                await new Promise(resolve => setTimeout(resolve, 250));
+            }
+            
             await todoService.deleteTodoById(todoId);
+            this.showNotification('Todo deleted', 'info');
+            
         } catch (error) {
             console.error('Failed to delete todo:', error);
-            this.showError('Failed to delete todo');
+            this.showNotification('Failed to delete todo', 'error');
+            
+            // Remove exit animation class if deletion failed
+            if (todoItem) {
+                todoItem.classList.remove('todo-item-exit');
+            }
         }
     }
 
@@ -409,6 +535,14 @@ class TodoUI {
         // Set completion state
         todoItem.classList.toggle('completed', todo.completed);
         
+        // Add enter animation
+        todoItem.classList.add('todo-item-enter');
+        
+        // Remove animation class after animation completes
+        setTimeout(() => {
+            todoItem.classList.remove('todo-item-enter');
+        }, 250);
+        
         // Set checkbox
         const checkbox = template.querySelector('.todo-checkbox');
         checkbox.checked = todo.completed;
@@ -423,12 +557,18 @@ class TodoUI {
         const editInput = template.querySelector('.todo-edit-input');
         editInput.value = todo.text;
         
-        // Set up accessibility
+        // Set up accessibility and keyboard navigation
         const editBtn = template.querySelector('.edit-btn');
         editBtn.setAttribute('aria-label', `Edit "${todo.text}"`);
+        editBtn.setAttribute('tabindex', '0');
         
         const deleteBtn = template.querySelector('.delete-btn');
         deleteBtn.setAttribute('aria-label', `Delete "${todo.text}"`);
+        deleteBtn.setAttribute('tabindex', '0');
+        
+        // Make todo item focusable for keyboard navigation
+        todoItem.setAttribute('tabindex', '0');
+        todoItem.setAttribute('role', 'listitem');
         
         return template;
     }
@@ -555,24 +695,40 @@ class TodoUI {
      * Show general error message
      */
     showError(message) {
-        // Create or update error notification
-        let errorNotification = document.getElementById('error-notification');
-        if (!errorNotification) {
-            errorNotification = document.createElement('div');
-            errorNotification.id = 'error-notification';
-            errorNotification.className = 'error-notification';
-            errorNotification.setAttribute('role', 'alert');
-            errorNotification.setAttribute('aria-live', 'assertive');
-            document.body.appendChild(errorNotification);
-        }
+        this.showNotification(message, 'error');
+    }
+
+    /**
+     * Show notification with type and auto-hide
+     */
+    showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        notification.setAttribute('role', 'alert');
+        notification.setAttribute('aria-live', 'assertive');
         
-        errorNotification.textContent = message;
-        errorNotification.hidden = false;
+        // Add to DOM
+        document.body.appendChild(notification);
         
-        // Auto-hide after 5 seconds
+        // Trigger animation
         setTimeout(() => {
-            errorNotification.hidden = true;
-        }, 5000);
+            notification.classList.add('show');
+        }, 10);
+        
+        // Auto-hide after delay
+        const hideDelay = type === 'error' ? 5000 : 3000;
+        setTimeout(() => {
+            notification.classList.remove('show');
+            
+            // Remove from DOM after transition
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, hideDelay);
     }
 }
 

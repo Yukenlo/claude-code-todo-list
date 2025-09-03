@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30秒用戶體驗測試</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f9fafb;
+        }
+        .test-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3b82f6;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .instructions {
+            background: #eff6ff;
+            border: 1px solid #3b82f6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .checklist input[type="checkbox"] {
+            margin-right: 0.5rem;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .warning {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+        .danger {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>30秒新用戶體驗測試</h1>
+        
+        <div class="timer" id="timer">00:00</div>
+        
+        <div class="instructions">
+            <h3>測試說明</h3>
+            <p>模擬新用戶第一次使用待辦事項應用的體驗，目標是在30秒內完成第一個待辦事項的創建。</p>
+            <p>點擊開始按鈕後，計時器將開始倒數，請儘快完成以下任務。</p>
+        </div>
+        
+        <div class="controls">
+            <button onclick="startTest()">開始測試</button>
+            <button onclick="resetTest()">重設</button>
+        </div>
+        
+        <div class="checklist-container" style="display: none;" id="checklist-container">
+            <h3>測試檢查清單</h3>
+            <ul class="checklist">
+                <li>
+                    <input type="checkbox" id="task1">
+                    <label for="task1">頁面載入完成 (應該在3秒內)</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task2">
+                    <label for="task2">輸入框自動聚焦 (應該立即發生)</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task3">
+                    <label for="task3">輸入一個待辦事項</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task4">
+                    <label for="task4">按 Enter 或點擊按鈕提交</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task5">
+                    <label for="task5">看到成功通知</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task6">
+                    <label for="task6">待辦事項出現在列表中</label>
+                </li>
+                <li>
+                    <input type="checkbox" id="task7">
+                    <label for="task7">可以點擊勾選完成待辦事項</label>
+                </li>
+            </ul>
+            
+            <div class="test-links" style="margin-top: 2rem;">
+                <h4>測試連結</h4>
+                <p>在新分頁中打開待辦事項應用：</p>
+                <button onclick="window.open('/', '_blank')">打開待辦事項應用</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results" style="display: none; margin-top: 2rem;">
+            <h3>測試結果</h3>
+            <p id="result-text"></p>
+            <div id="recommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        let startTime;
+        let timerInterval;
+        let testRunning = false;
+
+        function startTest() {
+            startTime = Date.now();
+            testRunning = true;
+            
+            document.getElementById('checklist-container').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // Reset all checkboxes
+            document.querySelectorAll('.checklist input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 100);
+            
+            // Auto-check first task after 3 seconds (simulating page load)
+            setTimeout(() => {
+                if (testRunning) {
+                    document.getElementById('task1').checked = true;
+                }
+            }, 3000);
+        }
+
+        function resetTest() {
+            testRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('timer').textContent = '00:00';
+            document.getElementById('checklist-container').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function updateTimer() {
+            if (!testRunning) return;
+            
+            const elapsed = Date.now() - startTime;
+            const seconds = Math.floor(elapsed / 1000);
+            const milliseconds = Math.floor((elapsed % 1000) / 100);
+            
+            document.getElementById('timer').textContent = 
+                `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}.${milliseconds}`;
+            
+            // Check if 30 seconds elapsed
+            if (seconds >= 30) {
+                endTest();
+            }
+        }
+
+        function endTest() {
+            testRunning = false;
+            clearInterval(timerInterval);
+            
+            const elapsed = Date.now() - startTime;
+            const seconds = Math.floor(elapsed / 1000);
+            
+            // Count completed tasks
+            const completedTasks = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'))
+                .filter(checkbox => checkbox.checked).length;
+            
+            const totalTasks = document.querySelectorAll('.checklist input[type="checkbox"]').length;
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            
+            let resultClass = '';
+            let resultText = '';
+            let recommendations = '';
+            
+            if (completedTasks >= 6 && seconds <= 30) {
+                resultClass = 'success';
+                resultText = `🎉 測試通過！在 ${seconds} 秒內完成了 ${completedTasks}/${totalTasks} 項任務。`;
+                recommendations = '<p>✅ 用戶體驗目標達成！應用程式提供了流暢的新用戶體驗。</p>';
+            } else if (completedTasks >= 4 && seconds <= 45) {
+                resultClass = 'warning';
+                resultText = `⚠️ 部分通過。在 ${seconds} 秒內完成了 ${completedTasks}/${totalTasks} 項任務。`;
+                recommendations = `
+                    <p>需要改進的地方：</p>
+                    <ul>
+                        <li>優化載入速度</li>
+                        <li>改善用戶引導</li>
+                        <li>簡化操作流程</li>
+                    </ul>
+                `;
+            } else {
+                resultClass = 'danger';
+                resultText = `❌ 測試未通過。在 ${seconds} 秒內僅完成了 ${completedTasks}/${totalTasks} 項任務。`;
+                recommendations = `
+                    <p>急需改進：</p>
+                    <ul>
+                        <li>重新設計用戶界面</li>
+                        <li>添加更好的視覺引導</li>
+                        <li>優化性能表現</li>
+                        <li>改善可用性</li>
+                    </ul>
+                `;
+            }
+            
+            document.getElementById('result-text').className = resultClass;
+            document.getElementById('result-text').textContent = resultText;
+            document.getElementById('recommendations').innerHTML = recommendations;
+        }
+
+        // Auto-check tasks when checkboxes are clicked
+        document.addEventListener('change', (e) => {
+            if (e.target.type === 'checkbox' && testRunning) {
+                const completedTasks = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'))
+                    .filter(checkbox => checkbox.checked).length;
+                
+                // If all tasks completed before 30 seconds, end test
+                if (completedTasks >= 7) {
+                    endTest();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

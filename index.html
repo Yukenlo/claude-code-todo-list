@@ -24,12 +24,16 @@
                         type="text" 
                         id="todo-input" 
                         class="todo-input" 
-                        placeholder="輸入您的待辦事項..."
+                        placeholder="輸入您的待辦事項... (按 Ctrl+/ 或 Ctrl+K 快速聚焦)"
                         aria-describedby="input-help"
                         maxlength="200"
                         required
+                        autocomplete="off"
+                        spellcheck="true"
                     >
-                    <div id="input-help" class="input-help">最多 200 個字元</div>
+                    <div id="input-help" class="input-help">
+                        最多 200 個字元 • 按 Enter 送出 • 按 Esc 清空
+                    </div>
                 </div>
                 <button type="submit" class="add-btn" aria-label="新增待辦事項到列表">
                     <span class="btn-text">新增</span>
@@ -92,6 +96,31 @@
     </main>
 
     <footer class="app-footer">
+        <div class="keyboard-shortcuts" role="complementary" aria-label="鍵盤快捷鍵說明">
+            <details class="shortcuts-details">
+                <summary class="shortcuts-summary" aria-expanded="false">
+                    鍵盤快捷鍵 (按此查看)
+                </summary>
+                <div class="shortcuts-content">
+                    <div class="shortcut-group">
+                        <h4>全域快捷鍵</h4>
+                        <ul>
+                            <li><kbd>Ctrl</kbd> + <kbd>/</kbd> 或 <kbd>Ctrl</kbd> + <kbd>K</kbd> - 聚焦輸入框</li>
+                            <li><kbd>Esc</kbd> - 清空輸入框或取消編輯</li>
+                            <li>直接打字 - 自動聚焦輸入框</li>
+                        </ul>
+                    </div>
+                    <div class="shortcut-group">
+                        <h4>待辦事項操作</h4>
+                        <ul>
+                            <li><kbd>Enter</kbd> - 完成/取消完成</li>
+                            <li><kbd>Delete</kbd> 或 <kbd>Backspace</kbd> - 刪除項目</li>
+                            <li><kbd>Tab</kbd> - 在項目間切換</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+        </div>
         <p class="footer-text">
             <span>使用 ❤️ 製作</span>
             <span class="separator">•</span>

@@ -26,13 +26,15 @@ branch: epic/todo-list
 
 ## Issues Progress
 - **Issue #2**: 2/3 streams complete ⚡ (HTML✅, CSS✅, Assets pending)
-- **Issue #3**: 2/3 streams complete ⚡ (Data✅, Storage✅, Validation pending)
+- **Issue #3**: 2/3 streams complete ⚡ (Data✅, Storage✅, Validation pending)  
 - **Issue #4**: 1/3 streams complete 🔄 (App✅, Events pending, Modules pending)
+- **Issue #5**: ✅ **COMPLETE** - Full CRUD functionality implemented and tested
 
-## Queued Issues
-- Issue #5 - Waiting for #2, #3, #4 completion
-- Issue #6 - Waiting for #5
-- Issue #7 - Waiting for #5 (conflicts with #6)
+## Ready Issues
+- **Issue #6**: ✅ **READY** - 優化用戶體驗和互動設計 (depends on #5 ✅)
+
+## Blocked Issues  
+- Issue #7 - Waiting for #6 completion (conflicts with #6)
 - Issue #8 - Waiting for #6, #7
 
 ## Progress Summary
