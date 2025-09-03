@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple CRUD Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .test-log { background: #f0f0f0; padding: 10px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🧪 CRUD Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="testResults" class="test-log">Starting tests...\n</div>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <script type="module">
+        const log = document.getElementById('testResults');
+        
+        function logMessage(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            log.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function testModuleImports() {
+            logMessage('Testing module imports...', 'info');
+            
+            try {
+                // Test todo service import
+                const { todoService } = await import('./src/services/todoService.js');
+                logMessage('✅ Successfully imported todoService', 'success');
+                
+                // Test todo models import
+                const { createTodo, validateTodo } = await import('./src/models/todo.js');
+                logMessage('✅ Successfully imported todo models', 'success');
+                
+                // Test storage import
+                const { storage } = await import('./src/storage/localStorage.js');
+                logMessage('✅ Successfully imported storage layer', 'success');
+                
+                return { todoService, createTodo, validateTodo, storage };
+                
+            } catch (error) {
+                logMessage(`❌ Module import failed: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        async function testTodoService() {
+            logMessage('\n🔧 Testing Todo Service...', 'info');
+            
+            try {
+                const { todoService } = await import('./src/services/todoService.js');
+                
+                // Initialize service
+                await todoService.initialize();
+                logMessage('✅ Todo service initialized', 'success');
+                
+                // Clear existing data
+                await todoService.clearAll();
+                logMessage('✅ Cleared existing todos', 'success');
+                
+                // Test CREATE
+                const todo1 = await todoService.addTodo('Test Todo 1');
+                const todo2 = await todoService.addTodo('Test Todo 2', { priority: 2 });
+                logMessage(`✅ Created 2 todos: "${todo1.text}" and "${todo2.text}"`, 'success');
+                
+                // Test READ
+                const allTodos = await todoService.getAllTodos();
+                logMessage(`✅ Read ${allTodos.length} todos from service`, 'success');
+                
+                // Test UPDATE
+                const updatedTodo = await todoService.updateTodoById(todo1.id, { text: 'Updated Todo 1' });
+                logMessage(`✅ Updated todo text: "${updatedTodo.text}"`, 'success');
+                
+                // Test toggle completion
+                const toggledTodo = await todoService.toggleTodoById(todo2.id);
+                logMessage(`✅ Toggled todo completion: ${toggledTodo.completed}`, 'success');
+                
+                // Test filtering
+                const activeTodos = await todoService.getTodosByFilter('active');
+                const completedTodos = await todoService.getTodosByFilter('completed');
+                logMessage(`✅ Filtered todos - Active: ${activeTodos.length}, Completed: ${completedTodos.length}`, 'success');
+                
+                // Test statistics
+                const stats = await todoService.getStats();
+                logMessage(`✅ Stats - Total: ${stats.total}, Active: ${stats.active}, Completed: ${stats.completed}`, 'success');
+                
+                // Test DELETE
+                const deletedTodo = await todoService.deleteTodoById(todo1.id);
+                logMessage(`✅ Deleted todo: "${deletedTodo.text}"`, 'success');
+                
+                const finalTodos = await todoService.getAllTodos();
+                logMessage(`✅ Final todo count: ${finalTodos.length}`, 'success');
+                
+                return true;
+                
+            } catch (error) {
+                logMessage(`❌ Todo service test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testPersistence() {
+            logMessage('\n💾 Testing Persistence...', 'info');
+            
+            try {
+                const { todoService } = await import('./src/services/todoService.js');
+                
+                // Add test data
+                await todoService.clearAll();
+                await todoService.addTodo('Persistence Test 1');
+                await todoService.addTodo('Persistence Test 2', { priority: 1 });
+                
+                logMessage('✅ Added test data for persistence', 'success');
+                
+                // Check localStorage directly
+                const storedData = localStorage.getItem('todos_app_data');
+                if (storedData) {
+                    const data = JSON.parse(storedData);
+                    logMessage(`✅ Found ${data.todos.length} todos in localStorage`, 'success');
+                } else {
+                    logMessage('❌ No data found in localStorage', 'error');
+                    return false;
+                }
+                
+                // Create new service instance to test loading
+                const { todoService: newService } = await import('./src/services/todoService.js');
+                await newService.initialize();
+                
+                const loadedTodos = await newService.getAllTodos();
+                logMessage(`✅ Loaded ${loadedTodos.length} todos from storage`, 'success');
+                
+                if (loadedTodos.length >= 2) {
+                    logMessage('✅ Persistence test passed', 'success');
+                    return true;
+                } else {
+                    logMessage('❌ Persistence test failed - data not properly loaded', 'error');
+                    return false;
+                }
+                
+            } catch (error) {
+                logMessage(`❌ Persistence test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testDataModels() {
+            logMessage('\n🏗️ Testing Data Models...', 'info');
+            
+            try {
+                const { createTodo, validateTodo, updateTodo } = await import('./src/models/todo.js');
+                
+                // Test todo creation
+                const todo = createTodo('Test Todo', { priority: 1 });
+                logMessage(`✅ Created todo with ID: ${todo.id}`, 'success');
+                
+                // Test validation
+                const validation = validateTodo(todo);
+                if (validation.valid) {
+                    logMessage('✅ Todo validation passed', 'success');
+                } else {
+                    logMessage(`❌ Todo validation failed: ${validation.errors.join(', ')}`, 'error');
+                    return false;
+                }
+                
+                // Test update
+                const updatedTodo = updateTodo(todo, { text: 'Updated Text', completed: true });
+                logMessage(`✅ Updated todo - Text: "${updatedTodo.text}", Completed: ${updatedTodo.completed}`, 'success');
+                
+                return true;
+                
+            } catch (error) {
+                logMessage(`❌ Data model test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function testStorage() {
+            logMessage('\n💽 Testing Storage Layer...', 'info');
+            
+            try {
+                const { storage } = await import('./src/storage/localStorage.js');
+                
+                // Initialize storage
+                await storage.initialize();
+                logMessage('✅ Storage layer initialized', 'success');
+                
+                // Test storage info
+                const info = await storage.getStorageInfo();
+                logMessage(`✅ Storage info - Available: ${info.available}, Usage: ${info.usagePercentage}%`, 'success');
+                
+                // Test save/load cycle
+                const testData = [
+                    { id: 'test1', text: 'Storage Test 1', completed: false, createdAt: Date.now(), updatedAt: Date.now(), priority: 1, tags: [] },
+                    { id: 'test2', text: 'Storage Test 2', completed: true, createdAt: Date.now(), updatedAt: Date.now(), priority: 2, tags: ['test'] }
+                ];
+                
+                await storage.saveTodos(testData);
+                logMessage('✅ Saved test data to storage', 'success');
+                
+                const loadedData = await storage.loadTodos();
+                logMessage(`✅ Loaded ${loadedData.length} todos from storage`, 'success');
+                
+                if (loadedData.length === testData.length) {
+                    logMessage('✅ Storage layer test passed', 'success');
+                    return true;
+                } else {
+                    logMessage('❌ Storage layer test failed - data count mismatch', 'error');
+                    return false;
+                }
+                
+            } catch (error) {
+                logMessage(`❌ Storage layer test failed: ${error.message}`, 'error');
+                return false;
+            }
+        }
+
+        async function runAllTests() {
+            logMessage('🚀 Starting comprehensive CRUD tests...', 'info');
+            
+            const results = {
+                imports: false,
+                models: false,
+                storage: false,
+                service: false,
+                persistence: false
+            };
+            
+            try {
+                results.imports = await testModuleImports();
+                results.models = await testDataModels();
+                results.storage = await testStorage();
+                results.service = await testTodoService();
+                results.persistence = await testPersistence();
+                
+                logMessage('\n📊 Test Summary:', 'info');
+                Object.entries(results).forEach(([test, passed]) => {
+                    logMessage(`${test.toUpperCase()}: ${passed ? '✅ PASSED' : '❌ FAILED'}`, passed ? 'success' : 'error');
+                });
+                
+                const allPassed = Object.values(results).every(r => r);
+                logMessage(`\n🏆 Overall Result: ${allPassed ? '✅ ALL TESTS PASSED' : '❌ SOME TESTS FAILED'}`, allPassed ? 'success' : 'error');
+                
+            } catch (error) {
+                logMessage(`\n💥 Test suite failed: ${error.message}`, 'error');
+            }
+        }
+
+        function clearLog() {
+            log.innerHTML = 'Log cleared.\n';
+        }
+
+        // Export functions to global scope
+        window.runAllTests = runAllTests;
+        window.clearLog = clearLog;
+
+        // Auto-run tests on load
+        setTimeout(runAllTests, 500);
+        
+    </script>
+</body>
+</html>

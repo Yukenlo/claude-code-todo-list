@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integration Test - Storage Layer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-output {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .test-button {
+            background-color: #007acc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 0 auto;
+        }
+        .test-button:hover {
+            background-color: #005a9e;
+        }
+        .test-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .demo-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        .todo-form {
+            margin-bottom: 15px;
+        }
+        .todo-form input {
+            width: 70%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .todo-form button {
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .todo-list {
+            list-style: none;
+            padding: 0;
+        }
+        .todo-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .todo-item.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .todo-controls button {
+            margin-left: 5px;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .complete-btn {
+            background: #ffc107;
+            color: white;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .stats {
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Integration Test - Storage & App</h1>
+        
+        <button id="runTests" class="test-button">🧪 Run Integration Tests</button>
+        
+        <div id="testOutput" class="test-output">Ready to run integration tests...</div>
+
+        <div class="demo-section">
+            <h3>📝 Live Demo</h3>
+            <div class="todo-form">
+                <input type="text" id="todoInput" placeholder="Add a new todo...">
+                <button id="addTodo">Add Todo</button>
+                <button id="clearAll">Clear All</button>
+            </div>
+            <ul id="todoList" class="todo-list"></ul>
+            <div id="stats" class="stats"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the app
+        import './src/app.js';
+
+        const output = document.getElementById('testOutput');
+        const button = document.getElementById('runTests');
+
+        // Demo elements
+        const todoInput = document.getElementById('todoInput');
+        const addTodoBtn = document.getElementById('addTodo');
+        const clearAllBtn = document.getElementById('clearAll');
+        const todoList = document.getElementById('todoList');
+        const stats = document.getElementById('stats');
+
+        // Capture console output
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        function redirectConsole() {
+            output.textContent = '';
+            
+            console.log = (...args) => {
+                output.textContent += args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalLog.apply(console, args);
+            };
+            
+            console.error = (...args) => {
+                output.textContent += '❌ ERROR: ' + args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalError.apply(console, args);
+            };
+
+            console.warn = (...args) => {
+                output.textContent += '⚠️ WARN: ' + args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalWarn.apply(console, args);
+            };
+        }
+
+        function restoreConsole() {
+            console.log = originalLog;
+            console.error = originalError;
+            console.warn = originalWarn;
+        }
+
+        // Integration tests
+        async function runIntegrationTests() {
+            console.log('🔗 Starting Integration Tests\n');
+
+            try {
+                // Wait for app to be ready
+                if (!window.app.isReady()) {
+                    console.log('⏳ Waiting for app to be ready...');
+                    await new Promise(resolve => {
+                        const checkReady = () => {
+                            if (window.app.isReady()) {
+                                resolve();
+                            } else {
+                                setTimeout(checkReady, 100);
+                            }
+                        };
+                        checkReady();
+                    });
+                }
+
+                console.log('✅ App is ready\n');
+
+                // Test service access
+                console.log('1️⃣ Testing service access...');
+                const todoService = window.app.getService('todos');
+                if (!todoService) {
+                    throw new Error('Todo service not found');
+                }
+                console.log('✅ Todo service accessible\n');
+
+                // Test basic operations
+                console.log('2️⃣ Testing basic todo operations...');
+                
+                // Clear any existing todos
+                await todoService.clearAll();
+                
+                // Add test todos
+                const todo1 = await todoService.addTodo('Integration test todo 1');
+                const todo2 = await todoService.addTodo('Integration test todo 2', { priority: 2 });
+                
+                console.log(`✅ Added 2 todos: ${todo1.id}, ${todo2.id}`);
+
+                // Get all todos
+                const todos = await todoService.getAllTodos();
+                console.log(`✅ Retrieved ${todos.length} todos`);
+
+                // Update todo
+                const updated = await todoService.toggleTodoById(todo1.id);
+                console.log(`✅ Toggled todo completion: ${updated.completed}`);
+
+                // Get stats
+                const statistics = await todoService.getStats();
+                console.log(`✅ Stats - Total: ${statistics.total}, Completed: ${statistics.completed}, Active: ${statistics.active}`);
+
+                console.log('\n3️⃣ Testing persistence...');
+                
+                // Reload the service to test persistence
+                const { todoService: freshService } = await import('./src/services/todoService.js');
+                await freshService.initialize();
+                
+                const persistedTodos = await freshService.getAllTodos();
+                console.log(`✅ Persisted todos loaded: ${persistedTodos.length}`);
+
+                if (persistedTodos.length !== todos.length) {
+                    throw new Error('Persistence test failed - todo count mismatch');
+                }
+
+                console.log('\n4️⃣ Testing storage info...');
+                const storageInfo = await todoService.getStorageInfo();
+                console.log(`✅ Storage info - Usage: ${storageInfo.usagePercentage}%, Available: ${storageInfo.available}`);
+
+                console.log('\n🎉 All integration tests passed!');
+                return true;
+
+            } catch (error) {
+                console.error('❌ Integration test failed:', error);
+                return false;
+            }
+        }
+
+        // Setup demo functionality
+        function setupDemo() {
+            let todoService = null;
+
+            // Wait for app to be ready
+            const initDemo = () => {
+                if (window.app.isReady()) {
+                    todoService = window.app.getService('todos');
+                    if (todoService) {
+                        // Subscribe to changes
+                        todoService.subscribe(updateUI);
+                        updateUI();
+                    }
+                } else {
+                    setTimeout(initDemo, 100);
+                }
+            };
+
+            initDemo();
+
+            // Add todo
+            addTodoBtn.addEventListener('click', async () => {
+                const text = todoInput.value.trim();
+                if (text && todoService) {
+                    try {
+                        await todoService.addTodo(text);
+                        todoInput.value = '';
+                    } catch (error) {
+                        alert('Error adding todo: ' + error.message);
+                    }
+                }
+            });
+
+            // Enter key in input
+            todoInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTodoBtn.click();
+                }
+            });
+
+            // Clear all
+            clearAllBtn.addEventListener('click', async () => {
+                if (todoService && confirm('Clear all todos?')) {
+                    try {
+                        await todoService.clearAll();
+                    } catch (error) {
+                        alert('Error clearing todos: ' + error.message);
+                    }
+                }
+            });
+
+            // Update UI
+            async function updateUI() {
+                if (!todoService) return;
+
+                try {
+                    const todos = await todoService.getAllTodos();
+                    const statistics = await todoService.getStats();
+
+                    // Update todo list
+                    todoList.innerHTML = '';
+                    todos.forEach(todo => {
+                        const li = document.createElement('li');
+                        li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                        
+                        li.innerHTML = `
+                            <span>${todo.text}</span>
+                            <div class="todo-controls">
+                                <button class="complete-btn" onclick="toggleTodo('${todo.id}')">
+                                    ${todo.completed ? 'Undo' : 'Complete'}
+                                </button>
+                                <button class="delete-btn" onclick="deleteTodo('${todo.id}')">Delete</button>
+                            </div>
+                        `;
+                        
+                        todoList.appendChild(li);
+                    });
+
+                    // Update stats
+                    stats.innerHTML = `
+                        <strong>Stats:</strong> 
+                        Total: ${statistics.total} | 
+                        Active: ${statistics.active} | 
+                        Completed: ${statistics.completed} | 
+                        Progress: ${statistics.completionPercentage}%
+                    `;
+                } catch (error) {
+                    console.error('Error updating UI:', error);
+                }
+            }
+
+            // Global functions for inline handlers
+            window.toggleTodo = async (id) => {
+                if (todoService) {
+                    try {
+                        await todoService.toggleTodoById(id);
+                    } catch (error) {
+                        alert('Error toggling todo: ' + error.message);
+                    }
+                }
+            };
+
+            window.deleteTodo = async (id) => {
+                if (todoService) {
+                    try {
+                        await todoService.deleteTodoById(id);
+                    } catch (error) {
+                        alert('Error deleting todo: ' + error.message);
+                    }
+                }
+            };
+        }
+
+        // Event handlers
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = '🔄 Running Tests...';
+            
+            redirectConsole();
+            
+            try {
+                const success = await runIntegrationTests();
+                button.textContent = success ? '✅ Tests Completed' : '❌ Tests Failed';
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '🧪 Run Integration Tests';
+                }, 3000);
+            } catch (error) {
+                console.error('Test execution failed:', error);
+                button.textContent = '❌ Test Error';
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '🧪 Run Integration Tests';
+                }, 3000);
+            } finally {
+                restoreConsole();
+            }
+        });
+
+        // Initialize demo
+        setupDemo();
+    </script>
+</body>
+</html>

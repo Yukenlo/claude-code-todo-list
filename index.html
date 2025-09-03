@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="簡單易用的待辦事項列表應用程式">
+    <meta name="keywords" content="待辦事項,todo,任務管理,生產力">
+    <title>待辦事項列表</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <h1>待辦事項</h1>
+        <p class="app-subtitle">管理您的日常任務</p>
+    </header>
+
+    <main class="main-content" role="main">
+        <section class="todo-input-section" aria-labelledby="input-heading">
+            <h2 id="input-heading" class="visually-hidden">新增待辦事項</h2>
+            <form class="todo-form" role="form" aria-label="新增待辦事項表單">
+                <div class="input-group">
+                    <label for="todo-input" class="input-label">新增待辦事項</label>
+                    <input 
+                        type="text" 
+                        id="todo-input" 
+                        class="todo-input" 
+                        placeholder="輸入您的待辦事項... (按 Ctrl+/ 或 Ctrl+K 快速聚焦)"
+                        aria-describedby="input-help"
+                        maxlength="200"
+                        required
+                        autocomplete="off"
+                        spellcheck="true"
+                    >
+                    <div id="input-help" class="input-help">
+                        最多 200 個字元 • 按 Enter 送出 • 按 Esc 清空
+                    </div>
+                </div>
+                <button type="submit" class="add-btn" aria-label="新增待辦事項到列表">
+                    <span class="btn-text">新增</span>
+                    <span class="btn-icon" aria-hidden="true">+</span>
+                </button>
+            </form>
+        </section>
+
+        <section class="todo-list-section" aria-labelledby="list-heading">
+            <header class="list-header">
+                <h2 id="list-heading">待辦事項列表</h2>
+                <div class="list-stats" role="status" aria-live="polite">
+                    <span class="total-count">總計: <span id="total-count">0</span></span>
+                    <span class="pending-count">待完成: <span id="pending-count">0</span></span>
+                    <span class="completed-count">已完成: <span id="completed-count">0</span></span>
+                </div>
+            </header>
+
+            <div class="list-controls">
+                <div class="filter-controls" role="group" aria-label="篩選待辦事項">
+                    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+                        全部
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">
+                        待完成
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">
+                        已完成
+                    </button>
+                </div>
+                
+                <div class="action-controls">
+                    <button type="button" class="clear-completed-btn" aria-label="清除所有已完成的項目">
+                        清除已完成
+                    </button>
+                </div>
+            </div>
+
+            <ul class="todo-list" 
+                id="todo-list" 
+                role="list" 
+                aria-label="待辦事項列表"
+                aria-live="polite"
+                aria-relevant="additions removals">
+                <!-- 待辦事項將由 JavaScript 動態插入 -->
+            </ul>
+
+            <div class="empty-state" id="empty-state" role="status">
+                <div class="empty-state-icon" aria-hidden="true">📝</div>
+                <h3 class="empty-state-title">還沒有待辦事項</h3>
+                <p class="empty-state-message">新增您的第一個待辦事項來開始吧！</p>
+            </div>
+
+            <div class="no-results-state" id="no-results-state" role="status" hidden>
+                <div class="no-results-icon" aria-hidden="true">🔍</div>
+                <h3 class="no-results-title">沒有符合的項目</h3>
+                <p class="no-results-message">嘗試調整篩選條件或新增更多待辦事項。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="keyboard-shortcuts" role="complementary" aria-label="鍵盤快捷鍵說明">
+            <details class="shortcuts-details">
+                <summary class="shortcuts-summary" aria-expanded="false">
+                    鍵盤快捷鍵 (按此查看)
+                </summary>
+                <div class="shortcuts-content">
+                    <div class="shortcut-group">
+                        <h4>全域快捷鍵</h4>
+                        <ul>
+                            <li><kbd>Ctrl</kbd> + <kbd>/</kbd> 或 <kbd>Ctrl</kbd> + <kbd>K</kbd> - 聚焦輸入框</li>
+                            <li><kbd>Esc</kbd> - 清空輸入框或取消編輯</li>
+                            <li>直接打字 - 自動聚焦輸入框</li>
+                        </ul>
+                    </div>
+                    <div class="shortcut-group">
+                        <h4>待辦事項操作</h4>
+                        <ul>
+                            <li><kbd>Enter</kbd> - 完成/取消完成</li>
+                            <li><kbd>Delete</kbd> 或 <kbd>Backspace</kbd> - 刪除項目</li>
+                            <li><kbd>Tab</kbd> - 在項目間切換</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <p class="footer-text">
+            <span>使用 ❤️ 製作</span>
+            <span class="separator">•</span>
+            <span>簡單的待辦事項管理</span>
+        </p>
+    </footer>
+
+    <!-- 隱藏的待辦事項模板，供 JavaScript 使用 -->
+    <template id="todo-item-template">
+        <li class="todo-item" role="listitem">
+            <div class="todo-content">
+                <div class="todo-checkbox-wrapper">
+                    <input type="checkbox" class="todo-checkbox" aria-describedby="todo-text">
+                    <span class="checkbox-custom" aria-hidden="true"></span>
+                </div>
+                <div class="todo-text-wrapper">
+                    <span class="todo-text" id="todo-text"></span>
+                    <input type="text" class="todo-edit-input" hidden>
+                </div>
+            </div>
+            <div class="todo-actions">
+                <button type="button" class="edit-btn" aria-label="編輯這個待辦事項">
+                    <span class="btn-icon" aria-hidden="true">✏️</span>
+                </button>
+                <button type="button" class="delete-btn" aria-label="刪除這個待辦事項">
+                    <span class="btn-icon" aria-hidden="true">🗑️</span>
+                </button>
+            </div>
+        </li>
+    </template>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

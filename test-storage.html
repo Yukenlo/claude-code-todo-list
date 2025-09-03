@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage Layer Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-output {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        .test-button {
+            background-color: #007acc;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 0 auto;
+        }
+        .test-button:hover {
+            background-color: #005a9e;
+        }
+        .test-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗂️ Storage Layer Test Suite</h1>
+        <p>This page tests the localStorage implementation for the Todo application. Click the button below to run all tests.</p>
+        
+        <button id="runTests" class="test-button">🧪 Run Storage Tests</button>
+        
+        <div id="testOutput" class="test-output">Ready to run tests...</div>
+    </div>
+
+    <script type="module">
+        import { testStorageLayer } from './test-storage.js';
+
+        const output = document.getElementById('testOutput');
+        const button = document.getElementById('runTests');
+
+        // Capture console output
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        function redirectConsole() {
+            output.textContent = '';
+            
+            console.log = (...args) => {
+                output.textContent += args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalLog.apply(console, args);
+            };
+            
+            console.error = (...args) => {
+                output.textContent += '❌ ERROR: ' + args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalError.apply(console, args);
+            };
+
+            console.warn = (...args) => {
+                output.textContent += '⚠️ WARN: ' + args.join(' ') + '\n';
+                output.scrollTop = output.scrollHeight;
+                originalWarn.apply(console, args);
+            };
+        }
+
+        function restoreConsole() {
+            console.log = originalLog;
+            console.error = originalError;
+            console.warn = originalWarn;
+        }
+
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = '🔄 Running Tests...';
+            
+            redirectConsole();
+            
+            try {
+                const success = await testStorageLayer();
+                button.textContent = success ? '✅ Tests Completed' : '❌ Tests Failed';
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '🧪 Run Storage Tests';
+                }, 3000);
+            } catch (error) {
+                console.error('Test execution failed:', error);
+                button.textContent = '❌ Test Error';
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.textContent = '🧪 Run Storage Tests';
+                }, 3000);
+            } finally {
+                restoreConsole();
+            }
+        });
+
+        // Run tests automatically on load (optional)
+        // Uncomment the line below to run tests automatically when page loads
+        // button.click();
+    </script>
+</body>
+</html>

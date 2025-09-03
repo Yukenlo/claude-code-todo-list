@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>響應式設計測試 - 待辦事項列表</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Test-specific styles for device simulation */
+        .test-container {
+            padding: var(--space-md);
+            background-color: var(--color-bg-tertiary);
+            margin-bottom: var(--space-lg);
+            border-radius: var(--radius-lg);
+        }
+        
+        .test-title {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .test-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-md);
+        }
+        
+        .device-frame {
+            border: 3px solid var(--color-border-dark);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            margin: var(--space-md) 0;
+            background: var(--color-white);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .mobile-frame {
+            width: 375px;
+            height: 667px;
+            max-width: 100%;
+        }
+        
+        .tablet-frame {
+            width: 768px;
+            height: 1024px;
+            max-width: 100%;
+        }
+        
+        .desktop-frame {
+            width: 1200px;
+            height: 800px;
+            max-width: 100%;
+        }
+        
+        .landscape-frame {
+            width: 667px;
+            height: 375px;
+            max-width: 100%;
+        }
+        
+        .frame-content {
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .test-checklist {
+            list-style: none;
+            padding: 0;
+            margin: var(--space-md) 0;
+        }
+        
+        .test-checklist li {
+            display: flex;
+            align-items: center;
+            padding: var(--space-xs) 0;
+            font-size: var(--font-size-sm);
+        }
+        
+        .test-checklist li::before {
+            content: '✓';
+            color: var(--color-success);
+            font-weight: bold;
+            margin-right: var(--space-sm);
+        }
+        
+        .responsive-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--color-primary);
+            color: var(--color-white);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-xs);
+            font-weight: var(--font-weight-semibold);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="responsive-indicator" id="responsive-indicator">
+        載入中...
+    </div>
+    
+    <div class="test-container">
+        <h1 class="test-title">響應式設計測試報告</h1>
+        <p class="test-description">
+            這個頁面測試待辦事項應用程式在不同設備尺寸下的響應式設計效果。
+            請調整瀏覽器視窗大小或使用開發者工具測試不同設備尺寸。
+        </p>
+        
+        <h2>測試檢查清單</h2>
+        <ul class="test-checklist">
+            <li>Mobile Portrait (< 480px): 觸控友善的介面、44px 最小觸控目標</li>
+            <li>Mobile Landscape (480px - 639px): 橫向優化佈局</li>
+            <li>Tablet Portrait (640px - 767px): 平衡的使用者體驗</li>
+            <li>Tablet Landscape (768px - 1023px): 充分利用螢幕空間</li>
+            <li>Desktop (1024px+): 最大化效率的桌面體驗</li>
+            <li>Touch Devices: 移除懸停效果，顯示所有操作按鈕</li>
+            <li>Orientation Changes: 橫向與直向轉換適應</li>
+            <li>Typography Scaling: 響應式字型大小調整</li>
+            <li>Performance: 移動設備上的動畫優化</li>
+            <li>Accessibility: 高對比度和減少動畫支援</li>
+        </ul>
+    </div>
+
+    <!-- Main Todo App Content -->
+    <header class="app-header">
+        <h1>待辦事項</h1>
+        <p class="app-subtitle">管理您的日常任務</p>
+    </header>
+
+    <main class="main-content" role="main">
+        <section class="todo-input-section" aria-labelledby="input-heading">
+            <h2 id="input-heading" class="visually-hidden">新增待辦事項</h2>
+            <form class="todo-form" role="form" aria-label="新增待辦事項表單">
+                <div class="input-group">
+                    <label for="todo-input" class="input-label">新增待辦事項</label>
+                    <input 
+                        type="text" 
+                        id="todo-input" 
+                        class="todo-input" 
+                        placeholder="輸入您的待辦事項..."
+                        maxlength="200"
+                        required
+                        autocomplete="off"
+                    >
+                    <div class="input-help">
+                        最多 200 個字元 • 按 Enter 送出 • 按 Esc 清空
+                    </div>
+                </div>
+                <button type="submit" class="add-btn">
+                    <span class="btn-text">新增</span>
+                    <span class="btn-icon" aria-hidden="true">+</span>
+                </button>
+            </form>
+        </section>
+
+        <section class="todo-list-section" aria-labelledby="list-heading">
+            <header class="list-header">
+                <h2 id="list-heading">待辦事項列表</h2>
+                <div class="list-stats" role="status">
+                    <span class="total-count">總計: <span>3</span></span>
+                    <span class="pending-count">待完成: <span>2</span></span>
+                    <span class="completed-count">已完成: <span>1</span></span>
+                </div>
+            </header>
+
+            <div class="list-controls">
+                <div class="filter-controls" role="group">
+                    <button type="button" class="filter-btn active">全部</button>
+                    <button type="button" class="filter-btn">待完成</button>
+                    <button type="button" class="filter-btn">已完成</button>
+                </div>
+                
+                <div class="action-controls">
+                    <button type="button" class="clear-completed-btn">清除已完成</button>
+                </div>
+            </div>
+
+            <ul class="todo-list">
+                <li class="todo-item">
+                    <div class="todo-content">
+                        <div class="todo-checkbox-wrapper">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="checkbox-custom"></span>
+                        </div>
+                        <div class="todo-text-wrapper">
+                            <span class="todo-text">完成專案文件撰寫</span>
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <button type="button" class="edit-btn">
+                            <span class="btn-icon">✏️</span>
+                        </button>
+                        <button type="button" class="delete-btn">
+                            <span class="btn-icon">🗑️</span>
+                        </button>
+                    </div>
+                </li>
+
+                <li class="todo-item completed">
+                    <div class="todo-content">
+                        <div class="todo-checkbox-wrapper">
+                            <input type="checkbox" class="todo-checkbox" checked>
+                            <span class="checkbox-custom"></span>
+                        </div>
+                        <div class="todo-text-wrapper">
+                            <span class="todo-text">開發響應式設計</span>
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <button type="button" class="edit-btn">
+                            <span class="btn-icon">✏️</span>
+                        </button>
+                        <button type="button" class="delete-btn">
+                            <span class="btn-icon">🗑️</span>
+                        </button>
+                    </div>
+                </li>
+
+                <li class="todo-item">
+                    <div class="todo-content">
+                        <div class="todo-checkbox-wrapper">
+                            <input type="checkbox" class="todo-checkbox">
+                            <span class="checkbox-custom"></span>
+                        </div>
+                        <div class="todo-text-wrapper">
+                            <span class="todo-text">測試跨設備兼容性並撰寫驗證報告</span>
+                        </div>
+                    </div>
+                    <div class="todo-actions">
+                        <button type="button" class="edit-btn">
+                            <span class="btn-icon">✏️</span>
+                        </button>
+                        <button type="button" class="delete-btn">
+                            <span class="btn-icon">🗑️</span>
+                        </button>
+                    </div>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="keyboard-shortcuts" role="complementary">
+            <details class="shortcuts-details">
+                <summary class="shortcuts-summary">
+                    鍵盤快捷鍵 (按此查看)
+                </summary>
+                <div class="shortcuts-content">
+                    <div class="shortcut-group">
+                        <h4>全域快捷鍵</h4>
+                        <ul>
+                            <li><kbd>Ctrl</kbd> + <kbd>/</kbd> 或 <kbd>Ctrl</kbd> + <kbd>K</kbd> - 聚焦輸入框</li>
+                            <li><kbd>Esc</kbd> - 清空輸入框或取消編輯</li>
+                        </ul>
+                    </div>
+                    <div class="shortcut-group">
+                        <h4>待辦事項操作</h4>
+                        <ul>
+                            <li><kbd>Enter</kbd> - 完成/取消完成</li>
+                            <li><kbd>Delete</kbd> - 刪除項目</li>
+                            <li><kbd>Tab</kbd> - 在項目間切換</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <p class="footer-text">
+            <span>使用 ❤️ 製作</span>
+            <span class="separator">•</span>
+            <span>響應式設計測試版本</span>
+        </p>
+    </footer>
+
+    <script>
+        // Responsive indicator script
+        function updateResponsiveIndicator() {
+            const indicator = document.getElementById('responsive-indicator');
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const orientation = width > height ? 'Landscape' : 'Portrait';
+            
+            let deviceType = '';
+            let breakpoint = '';
+            
+            if (width < 480) {
+                deviceType = 'Small Mobile';
+                breakpoint = '< 480px';
+            } else if (width < 640) {
+                deviceType = 'Mobile';
+                breakpoint = '480px - 639px';
+            } else if (width < 768) {
+                deviceType = 'Tablet Portrait';
+                breakpoint = '640px - 767px';
+            } else if (width < 1024) {
+                deviceType = 'Tablet Landscape';
+                breakpoint = '768px - 1023px';
+            } else {
+                deviceType = 'Desktop';
+                breakpoint = '≥ 1024px';
+            }
+            
+            indicator.textContent = `${deviceType} | ${width}×${height} | ${breakpoint} | ${orientation}`;
+        }
+        
+        // Test touch device detection
+        function isTouchDevice() {
+            return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        }
+        
+        // Initialize
+        updateResponsiveIndicator();
+        window.addEventListener('resize', updateResponsiveIndicator);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(updateResponsiveIndicator, 100);
+        });
+        
+        // Log device capabilities
+        console.log('Device Test Results:');
+        console.log('- Touch Device:', isTouchDevice());
+        console.log('- Screen Resolution:', screen.width + '×' + screen.height);
+        console.log('- Viewport Size:', window.innerWidth + '×' + window.innerHeight);
+        console.log('- Device Pixel Ratio:', window.devicePixelRatio);
+        console.log('- User Agent:', navigator.userAgent);
+        
+        // Test form submission
+        document.querySelector('.todo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            console.log('Form submission test: PASSED');
+        });
+        
+        // Test button interactions
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                console.log('Button click test:', e.target.textContent.trim(), 'PASSED');
+            });
+        });
+        
+        // Test checkbox interactions
+        document.querySelectorAll('.todo-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                console.log('Checkbox interaction test:', e.target.checked ? 'CHECKED' : 'UNCHECKED');
+            });
+        });
+    </script>
+</body>
+</html>

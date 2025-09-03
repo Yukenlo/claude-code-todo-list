@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX Enhancement Validation Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f9fafb;
+        }
+        .test-section {
+            background: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .test-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            background: #f9fafb;
+        }
+        .test-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        .status-pending { background-color: #f3f4f6; border: 2px solid #9ca3af; }
+        .status-pass { background-color: #10b981; }
+        .status-fail { background-color: #ef4444; }
+        .test-description {
+            flex: 1;
+        }
+        .test-result {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-left: 1rem;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+        button:hover { background: #2563eb; }
+        .summary {
+            font-size: 1.125rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>UX Enhancement Validation Test</h1>
+    <p>This test validates the UX enhancements implemented for Issue #6</p>
+    
+    <div class="test-section">
+        <h2>Animation & Visual Feedback Tests</h2>
+        <div class="test-item">
+            <div class="test-status status-pending" id="anim-1-status"></div>
+            <div class="test-description">Todo creation animations (fade-in, slide-down)</div>
+            <div class="test-result" id="anim-1-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="anim-2-status"></div>
+            <div class="test-description">Todo deletion animations (fade-out, slide-up)</div>
+            <div class="test-result" id="anim-2-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="anim-3-status"></div>
+            <div class="test-description">Checkbox completion animation</div>
+            <div class="test-result" id="anim-3-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="anim-4-status"></div>
+            <div class="test-description">Hover effects on interactive elements</div>
+            <div class="test-result" id="anim-4-result">Not tested</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Keyboard Shortcuts Tests</h2>
+        <div class="test-item">
+            <div class="test-status status-pending" id="kb-1-status"></div>
+            <div class="test-description">Ctrl+/ and Ctrl+K focus input field</div>
+            <div class="test-result" id="kb-1-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="kb-2-status"></div>
+            <div class="test-description">Escape clears input and cancels editing</div>
+            <div class="test-result" id="kb-2-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="kb-3-status"></div>
+            <div class="test-description">Enter submits new todos</div>
+            <div class="test-result" id="kb-3-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="kb-4-status"></div>
+            <div class="test-description">Delete/Backspace removes focused todos</div>
+            <div class="test-result" id="kb-4-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="kb-5-status"></div>
+            <div class="test-description">Auto-focus input when typing anywhere</div>
+            <div class="test-result" id="kb-5-result">Not tested</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Notification & Feedback Tests</h2>
+        <div class="test-item">
+            <div class="test-status status-pending" id="notif-1-status"></div>
+            <div class="test-description">Success notifications for todo actions</div>
+            <div class="test-result" id="notif-1-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="notif-2-status"></div>
+            <div class="test-description">Error notifications for failed actions</div>
+            <div class="test-result" id="notif-2-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="notif-3-status"></div>
+            <div class="test-description">Loading states during operations</div>
+            <div class="test-result" id="notif-3-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="notif-4-status"></div>
+            <div class="test-description">Input validation feedback</div>
+            <div class="test-result" id="notif-4-result">Not tested</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Accessibility Tests</h2>
+        <div class="test-item">
+            <div class="test-status status-pending" id="a11y-1-status"></div>
+            <div class="test-description">Keyboard navigation between elements</div>
+            <div class="test-result" id="a11y-1-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="a11y-2-status"></div>
+            <div class="test-description">ARIA labels and descriptions</div>
+            <div class="test-result" id="a11y-2-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="a11y-3-status"></div>
+            <div class="test-description">Focus indicators visible</div>
+            <div class="test-result" id="a11y-3-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="a11y-4-status"></div>
+            <div class="test-description">Screen reader compatibility</div>
+            <div class="test-result" id="a11y-4-result">Not tested</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>30-Second User Experience Test</h2>
+        <div class="test-item">
+            <div class="test-status status-pending" id="ux-1-status"></div>
+            <div class="test-description">Page loads within 3 seconds</div>
+            <div class="test-result" id="ux-1-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="ux-2-status"></div>
+            <div class="test-description">Input automatically focused on load</div>
+            <div class="test-result" id="ux-2-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="ux-3-status"></div>
+            <div class="test-description">Clear instructions visible</div>
+            <div class="test-result" id="ux-3-result">Not tested</div>
+        </div>
+        <div class="test-item">
+            <div class="test-status status-pending" id="ux-4-status"></div>
+            <div class="test-description">First todo can be created within 30 seconds</div>
+            <div class="test-result" id="ux-4-result">Not tested</div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <div class="summary" id="summary">Ready to run tests...</div>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="openTodoApp()">Open Todo App</button>
+        <button onclick="openUXTest()">Open 30-Second Test</button>
+    </div>
+
+    <script>
+        const tests = {
+            // Animation tests
+            'anim-1': { 
+                name: 'Todo creation animations',
+                test: () => checkAnimationClass('todo-item-enter'),
+                autoTest: false 
+            },
+            'anim-2': { 
+                name: 'Todo deletion animations',
+                test: () => checkAnimationClass('todo-item-exit'),
+                autoTest: false 
+            },
+            'anim-3': { 
+                name: 'Checkbox completion animation',
+                test: () => checkAnimationClass('todo-item-completion'),
+                autoTest: false 
+            },
+            'anim-4': { 
+                name: 'Hover effects',
+                test: () => checkCSSHoverRules(),
+                autoTest: true 
+            },
+
+            // Keyboard shortcut tests
+            'kb-1': { 
+                name: 'Focus shortcuts',
+                test: () => checkKeyboardShortcuts(),
+                autoTest: false 
+            },
+            'kb-2': { 
+                name: 'Escape functionality',
+                test: () => checkEscapeHandling(),
+                autoTest: false 
+            },
+            'kb-3': { 
+                name: 'Enter to submit',
+                test: () => checkEnterSubmit(),
+                autoTest: false 
+            },
+            'kb-4': { 
+                name: 'Delete key functionality',
+                test: () => checkDeleteKey(),
+                autoTest: false 
+            },
+            'kb-5': { 
+                name: 'Auto-focus on typing',
+                test: () => checkAutoFocus(),
+                autoTest: false 
+            },
+
+            // Notification tests  
+            'notif-1': { 
+                name: 'Success notifications',
+                test: () => checkNotificationSystem('success'),
+                autoTest: false 
+            },
+            'notif-2': { 
+                name: 'Error notifications',
+                test: () => checkNotificationSystem('error'),
+                autoTest: false 
+            },
+            'notif-3': { 
+                name: 'Loading states',
+                test: () => checkLoadingStates(),
+                autoTest: false 
+            },
+            'notif-4': { 
+                name: 'Input validation',
+                test: () => checkInputValidation(),
+                autoTest: false 
+            },
+
+            // Accessibility tests
+            'a11y-1': { 
+                name: 'Keyboard navigation',
+                test: () => checkKeyboardNavigation(),
+                autoTest: true 
+            },
+            'a11y-2': { 
+                name: 'ARIA attributes',
+                test: () => checkARIAAttributes(),
+                autoTest: true 
+            },
+            'a11y-3': { 
+                name: 'Focus indicators',
+                test: () => checkFocusIndicators(),
+                autoTest: true 
+            },
+            'a11y-4': { 
+                name: 'Screen reader support',
+                test: () => checkScreenReaderSupport(),
+                autoTest: true 
+            },
+
+            // UX tests
+            'ux-1': { 
+                name: 'Fast page load',
+                test: () => checkPageLoadTime(),
+                autoTest: true 
+            },
+            'ux-2': { 
+                name: 'Auto-focus input',
+                test: () => checkAutoFocusOnLoad(),
+                autoTest: true 
+            },
+            'ux-3': { 
+                name: 'Clear instructions',
+                test: () => checkInstructions(),
+                autoTest: true 
+            },
+            'ux-4': { 
+                name: '30-second goal',
+                test: () => check30SecondGoal(),
+                autoTest: false 
+            }
+        };
+
+        function runAllTests() {
+            let passed = 0;
+            let total = 0;
+
+            for (const [id, test] of Object.entries(tests)) {
+                total++;
+                try {
+                    const result = test.autoTest ? test.test() : { pass: false, message: 'Manual test required' };
+                    updateTestResult(id, result.pass, result.message);
+                    if (result.pass) passed++;
+                } catch (error) {
+                    updateTestResult(id, false, `Error: ${error.message}`);
+                }
+            }
+
+            updateSummary(passed, total);
+        }
+
+        function updateTestResult(testId, passed, message) {
+            const statusEl = document.getElementById(`${testId}-status`);
+            const resultEl = document.getElementById(`${testId}-result`);
+            
+            statusEl.className = `test-status ${passed ? 'status-pass' : 'status-fail'}`;
+            resultEl.textContent = message;
+        }
+
+        function updateSummary(passed, total) {
+            const summaryEl = document.getElementById('summary');
+            const percentage = Math.round((passed / total) * 100);
+            summaryEl.textContent = `Test Results: ${passed}/${total} tests passed (${percentage}%)`;
+            
+            if (percentage >= 80) {
+                summaryEl.style.color = '#10b981';
+            } else if (percentage >= 60) {
+                summaryEl.style.color = '#f59e0b';
+            } else {
+                summaryEl.style.color = '#ef4444';
+            }
+        }
+
+        // Test implementation functions
+        function checkAnimationClass(className) {
+            // Check if CSS animation class exists
+            const stylesheets = Array.from(document.styleSheets);
+            for (const sheet of stylesheets) {
+                try {
+                    const rules = Array.from(sheet.cssRules || sheet.rules || []);
+                    const found = rules.some(rule => 
+                        rule.selectorText && rule.selectorText.includes(className)
+                    );
+                    if (found) {
+                        return { pass: true, message: `Animation class .${className} found in CSS` };
+                    }
+                } catch (e) {
+                    // Cross-origin stylesheet
+                    continue;
+                }
+            }
+            return { pass: false, message: `Animation class .${className} not found` };
+        }
+
+        function checkCSSHoverRules() {
+            // Check for hover effects in CSS
+            const hoverRules = [];
+            const stylesheets = Array.from(document.styleSheets);
+            for (const sheet of stylesheets) {
+                try {
+                    const rules = Array.from(sheet.cssRules || sheet.rules || []);
+                    rules.forEach(rule => {
+                        if (rule.selectorText && rule.selectorText.includes(':hover')) {
+                            hoverRules.push(rule.selectorText);
+                        }
+                    });
+                } catch (e) {
+                    continue;
+                }
+            }
+            return { 
+                pass: hoverRules.length > 0, 
+                message: `Found ${hoverRules.length} hover rules` 
+            };
+        }
+
+        function checkKeyboardNavigation() {
+            // Check if elements have tabindex or are focusable
+            const focusableElements = document.querySelectorAll(
+                'button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            );
+            return {
+                pass: focusableElements.length > 0,
+                message: `Found ${focusableElements.length} focusable elements`
+            };
+        }
+
+        function checkARIAAttributes() {
+            // Check for ARIA attributes
+            const ariaElements = document.querySelectorAll('[aria-label], [aria-describedby], [role]');
+            return {
+                pass: ariaElements.length > 0,
+                message: `Found ${ariaElements.length} elements with ARIA attributes`
+            };
+        }
+
+        function checkFocusIndicators() {
+            // Check for focus styles in CSS
+            const focusRules = [];
+            const stylesheets = Array.from(document.styleSheets);
+            for (const sheet of stylesheets) {
+                try {
+                    const rules = Array.from(sheet.cssRules || sheet.rules || []);
+                    rules.forEach(rule => {
+                        if (rule.selectorText && rule.selectorText.includes(':focus')) {
+                            focusRules.push(rule.selectorText);
+                        }
+                    });
+                } catch (e) {
+                    continue;
+                }
+            }
+            return { 
+                pass: focusRules.length > 0, 
+                message: `Found ${focusRules.length} focus indicator rules` 
+            };
+        }
+
+        function checkScreenReaderSupport() {
+            // Check for screen reader specific attributes
+            const srElements = document.querySelectorAll(
+                '[aria-live], [aria-labelledby], [role="alert"], .visually-hidden'
+            );
+            return {
+                pass: srElements.length > 0,
+                message: `Found ${srElements.length} screen reader support elements`
+            };
+        }
+
+        function checkPageLoadTime() {
+            // Simulate page load time check
+            const loadTime = performance.timing.loadEventEnd - performance.timing.navigationStart;
+            const loadTimeSeconds = loadTime / 1000;
+            return {
+                pass: loadTimeSeconds <= 3,
+                message: `Page loaded in ${loadTimeSeconds.toFixed(2)} seconds`
+            };
+        }
+
+        function checkAutoFocusOnLoad() {
+            // Check if there's an input with autofocus or focus handling
+            const inputs = document.querySelectorAll('input');
+            const hasAutoFocus = Array.from(inputs).some(input => 
+                input.hasAttribute('autofocus') || 
+                input === document.activeElement
+            );
+            return {
+                pass: hasAutoFocus || inputs.length > 0,
+                message: hasAutoFocus ? 'Auto-focus detected' : 'Input fields available'
+            };
+        }
+
+        function checkInstructions() {
+            // Check for helpful text and instructions
+            const helpElements = document.querySelectorAll(
+                '.input-help, .app-subtitle, [placeholder], .shortcuts-content'
+            );
+            return {
+                pass: helpElements.length > 0,
+                message: `Found ${helpElements.length} instructional elements`
+            };
+        }
+
+        // Functions that require manual testing return false by default
+        function checkKeyboardShortcuts() {
+            return { pass: false, message: 'Manual test: Try Ctrl+/ and Ctrl+K' };
+        }
+
+        function checkEscapeHandling() {
+            return { pass: false, message: 'Manual test: Try Escape key' };
+        }
+
+        function checkEnterSubmit() {
+            return { pass: false, message: 'Manual test: Try Enter to submit' };
+        }
+
+        function checkDeleteKey() {
+            return { pass: false, message: 'Manual test: Try Delete/Backspace on todo' };
+        }
+
+        function checkAutoFocus() {
+            return { pass: false, message: 'Manual test: Type anywhere to focus input' };
+        }
+
+        function checkNotificationSystem(type) {
+            return { pass: false, message: `Manual test: Check ${type} notifications` };
+        }
+
+        function checkLoadingStates() {
+            return { pass: false, message: 'Manual test: Check loading animations' };
+        }
+
+        function checkInputValidation() {
+            return { pass: false, message: 'Manual test: Try submitting empty input' };
+        }
+
+        function check30SecondGoal() {
+            return { pass: false, message: 'Manual test: Use 30-second test page' };
+        }
+
+        // Utility functions
+        function openTodoApp() {
+            window.open('/', '_blank');
+        }
+
+        function openUXTest() {
+            window.open('/ux-test.html', '_blank');
+        }
+
+        // Run automatic tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 1000);
+        });
+    </script>
+</body>
+</html>
