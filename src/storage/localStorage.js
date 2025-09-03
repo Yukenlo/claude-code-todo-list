@@ -47,7 +47,10 @@ class StorageDetector {
     let total = 0;
     for (let key in localStorage) {
       if (localStorage.hasOwnProperty(key)) {
-        total += localStorage.getItem(key).length + key.length;
+        const value = localStorage.getItem(key);
+        if (value !== null) {
+          total += value.length + key.length;
+        }
       }
     }
     return total;
