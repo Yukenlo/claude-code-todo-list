@@ -1,9 +1,10 @@
 ---
 name: todo-list
-status: backlog
+status: completed
 created: 2025-09-02T23:20:19Z
-updated: 2025-09-03T02:22:20Z
-progress: 0%
+updated: 2025-09-03T13:55:41Z
+completed: 2025-09-03T13:55:41Z
+progress: 100%
 prd: .claude/prds/todo-list.md
 github: https://github.com/Yukenlo/claude-code-todo-list/issues/1
 ---
