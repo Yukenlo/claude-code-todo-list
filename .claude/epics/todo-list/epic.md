@@ -2,9 +2,10 @@
 name: todo-list
 status: backlog
 created: 2025-09-02T23:20:19Z
+updated: 2025-09-03T02:22:20Z
 progress: 0%
 prd: .claude/prds/todo-list.md
-github: [Will be updated when synced to GitHub]
+github: https://github.com/Yukenlo/claude-code-todo-list/issues/1
 ---
 
 # Epic: todo-list
@@ -109,13 +110,13 @@ High-level task categories that will be created:
 3. 響應式用戶介面設計
 
 ## Tasks Created
-- [ ] 001.md - 建立基礎頁面結構 (parallel: true)
-- [ ] 002.md - 設計資料模型和儲存架構 (parallel: true)
-- [ ] 003.md - 建立 JavaScript 應用程式架構 (parallel: true)
-- [ ] 004.md - 實作 CRUD 功能 (parallel: false)
-- [ ] 005.md - 優化用戶體驗和互動設計 (parallel: false)
-- [ ] 006.md - 實作響應式設計 (parallel: true)
-- [ ] 007.md - 測試和部署準備 (parallel: false)
+- [ ] #2 - 建立基礎頁面結構 (parallel: true)
+- [ ] #3 - 設計資料模型和儲存架構 (parallel: true)
+- [ ] #4 - 建立 JavaScript 應用程式架構 (parallel: true)
+- [ ] #5 - 實作 CRUD 功能 (parallel: false)
+- [ ] #6 - 優化用戶體驗和互動設計 (parallel: false)
+- [ ] #7 - 實作響應式設計 (parallel: true)
+- [ ] #8 - 測試和部署準備 (parallel: false)
 
 Total tasks: 7
 Parallel tasks: 4
